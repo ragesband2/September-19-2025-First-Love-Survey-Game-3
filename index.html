@@ -1,0 +1,332 @@
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>First Love Survey Game</title>
+    <script src="https://cdn.jsdelivr.net/npm/react@18.0.0/umd/react.development.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/react-dom@18.0.0/umd/react-dom.development.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@babel/standalone/babel.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css"></link>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #0f172a;
+            color: white;
+        }
+        
+        .glow-effect {
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+        
+        @keyframes glow {
+            from {
+                filter: hue-rotate(0deg) saturate(1);
+            }
+            to {
+                filter: hue-rotate(360deg) saturate(2);
+            }
+        }
+        
+        .heart-pulse {
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+        
+        // Questions data
+        const questions = [
+            "Naniniwala ka ba na ang unang pag-ibig ay hindi na kayang palitan?",
+            "Maiiwasan mo ba ang makipag-date kung hindi si iyong unang love?",
+            "Mas pinapahalagahan mo ba ang pag-ibig na nangyari sa unang pagkakataon?",
+            "Naniniwala ka ba na hindi mo kayang mahalin ang iba matapos ang unang love?",
+            "Naiisip mo bang magsolo habambuhay kaysa magsimula ng bagong relasyon?",
+            "Sumasang-ayon ka ba na kahit single, may halaga ang unang pagmamahal?",
+            "Sa tingin mo, dapat ba ang relasyon ay nagsisimula sa matinding pagmamahal?",
+            "Handa ka bang tanggapin na baka hindi na muli ang iyong unang love?",
+            "Naiisip mo ba na mas mahirap magmove on kapag walang closure sa unang love?",
+            "Naniniwala ka ba na kahit single ka, dapat manatili kang tapat sa unang love?",
+            "Huwag mong isara ang posibilidad ng ibang tao pag hindi pa tapos ang iyong pagmamahal sa unang love?",
+            "Handa ka bang maghintay kahit matagal para sa iyong unang pag-ibig?",
+            "Naniniwala ka ba na hindi ka na kailanman magiging masaya sa ibang tao kung hindi ang unang pag-ibig?",
+            "Pinaniniwalaan mo ba na ang unang pag-ibig ay may espesyal na kahulugan sa iyong buhay?",
+            "May mga pagkakataon ba na nahihirapan kang mag-move on mula sa unang love?",
+            "Mas pipiliin mo ba na maghintay kaysa mag-umpisa ng bagong relasyon?",
+            "Kailangan ba ang isang matinding pagmamahal para manatili sa isang relasyon?",
+            "Kakaibang pook ba ang nararamdaman mong pagmamahal sa unang love?",
+            "Kaya mo bang tanggapin ang posibilidad na hindi na kayo magkabalikan?",
+            "Ipinagpaliban mo ba ang sarili mong kaligayahan para lang sa unang love?",
+            "Kung maghihiwalay kayo, iniisip mo bang maghintay hanggang sa makabalik siya?",
+            "Nais mo bang maging buo ang puso mo sa isang tao lamang?",
+            "Kung mag-isa ka, magiging okay lang ba sa iyo basta't tapat ka pa rin sa unang love?",
+            "Mas pinahahalagahan mo ba ang mga alaala ng iyong unang pag-ibig kaysa sa bagong relasyon?",
+            "Puwede ba ang pag-ibig sa unang pagkakataon na hindi magbago kahit lumipas ang panahon?",
+            "Naniniwala ka ba na kahit single ka, hindi mo kayang palitan ang iyong unang love?",
+            "Mas pipiliin mo ba ang alalahanin ang iyong unang love kaysa maghanap ng ibang tao?",
+            "Kung bibigyan ng pagkakataon, babalik ka ba sa unang love?",
+            "Naniniwala ka ba na ang unang love ay may malalim na koneksyon sa buhay mo?",
+            "Huwag mong bitawan ang unang love mo kahit gaano kahirap?",
+            "Handa ka bang makipaglaban para sa unang love mo kahit matagal na kayong nagkalayo?",
+            "Kung magkaroon ng pagkakataon, muling magkakaroon ka ba ng relasyon sa unang love?",
+            "Puwede bang ibigay mo ang buong puso mo sa unang love kahit na matagal na kayong nagkalayo?",
+            "Mananatili ka bang tapat sa iyong unang love kahit matagal nang hindi kayo nagkita?",
+            "Kung mag-isa ka, gagawin mo ba ang lahat ng paraan upang hindi maghanap ng ibang tao?",
+            "Huwag mong ibigay ang sarili mo sa ibang tao kung hindi mo pa natutunan mag-move on mula sa unang love?",
+            "Kailangan bang maghintay habang nananatili ang pagmamahal mo sa unang love?",
+            "Kaya mo bang magsolo habang nakatali ang puso mo sa iyong unang pag-ibig?",
+            "Sa kabila ng lahat ng paghihirap, pipiliin mo ba na maghintay sa iyong unang love?",
+            "Huwag mong isipin ang iba kung hindi pa tapos ang pagmamahal mo sa unang love?",
+            "Pinipili mo ba na maging single at loyal sa unang pag-ibig mo?",
+            "Kung muling magkasama kayo, gagawin mo ba ang lahat upang ayusin ang relasyon?",
+            "Pinahahalagahan mo ba ang mga detalye ng pagmamahal mo sa unang love?",
+            "Kung maghihiwalay, maghihintay ka pa ba kahit matagal?",
+            "Huwag mong iwasan ang unang love kahit na mahirap mag-move on?",
+            "Naniniwala ka ba na sa huli, magkakaroon kayo ng pagkakataon na magkasama muli?",
+            "Hindi ba't mas magaan sa pakiramdam na manatili kang tapat sa unang love?",
+            "Sinasabi mo ba na hindi mo kayang maghintay nang walang pag-asa?",
+            "Kung mag-isa ka, pipiliin mo ba na maging tapat sa unang love mo?",
+            "Hindi ba't mas magaan sa pakiramdam kung loyal ka sa unang pag-ibig mo?",
+            "Kung muling magkita kayo, masaya ka ba na makasama siya muli?",
+            "Pinipili mo ba na maghintay kaysa maghanap ng ibang tao?",
+            "Nakahanda ka bang tanggapin ang lahat ng sakit sa paghihintay sa iyong unang love?",
+            "Hindi ba't mahirap tanggapin na hindi magiging kayo ng unang love mo?",
+            "Huwag mong bitawan ang unang love mo kahit na maraming pagsubok.",
+            "Kung maghihiwalay kayo, magiging open ka ba sa bagong pagkakataon o mananatiling tapat sa unang love?",
+            "Huwag mong isuko ang pagmamahal mo sa unang love kahit na mahirap?",
+            "Ang unang love mo ba ay may lasting effect sa buhay mo?",
+            "Pinipili mo ba na hindi tanggapin ang posibilidad ng ibang pag-ibig maliban sa unang love?",
+            "Handa ka bang maghintay habang natutoto kang mag-move on mula sa unang love?",
+            "Naniniwala ka ba na ang unang love ay may mas matibay na koneksyon?",
+            "Kung magiging kayo pa muli, maghihintay ka ba kahit gaano katagal?",
+            "Huwag mong hayaang masira ang pagmamahal mo sa unang love kahit na mahirap?",
+            "Pipiliin mo bang maghintay hanggang sa magbalik siya?",
+            "Huwag mong balewalain ang unang love mo kahit gaano kahirap?",
+            "Maiisip mo ba na maghintay hangga't hindi natapos ang unang pagmamahal?",
+            "Huwag mong hayaang mawala ang unang love mo kahit mag-isa ka na.",
+            "Kung magsolo, hindi ba't mas magiging okay kung tapat ka pa rin sa unang love mo?",
+            "Maiiwasan mo ba ang maghanap ng iba kahit hindi ka pa makamove on?",
+            "Kung maghihiwalay, hahanap ka ba ng bagong pag-ibig?",
+            "Magiging tapat ka ba sa unang love mo kahit single ka na?",
+            "Naniniwala ka ba na mas magaan ang pakiramdam kapag tapat ka sa iyong unang love?",
+            "Kung magkakaroon ka ng pagkakataon, ibabalik mo ba ang relasyon ninyo?",
+            "Huwag mong gawing dahilan ang sakit para maghanap ng ibang relasyon.",
+            "Kung mag-isa, maghihintay ka pa ba kayong magbalikan?",
+            "Hindi ba't mas magaan sa pakiramdam kapag tapat ka pa rin sa unang love?",
+            "Huwag mong hayaan na mawalan ng saysay ang pagmamahal sa unang love.",
+            "Pinipili mo ba na maniwala na darating ang panahon ng pagkasama muli?",
+            "Kung maghihiwalay, patuloy ka bang maghihintay o mananatiling tapat?",
+            "Mas pipiliin mo bang maghintay kaysa maghanap ng ibang tao?",
+            "Magiging okay ka ba kahit hindi kayo magkabalikan ng unang love mo?",
+            "Huwag mong gawing dahilan ang hindi pagkakasunduan para maghanap ng ibang love?",
+            "Huwag mong hayaan mawala ang pagmamahal sa unang love mo kahit single ka.",
+            "Kung magkabalikan kayo, gagawin mo ba ang lahat para hindi magbalik sa hiwalayan?",
+            "Maghihintay ka ba kahit walang kasiguruhan?",
+            "Huwag mong hayaan mawala ang unang pagmamahal kahit nasaktan ka na.",
+            "Kung hindi kayo magkabalikan, tatanggapin mo ba ang posibilidad ng forever na hindi kayo magkakaroon ng relasyon?",
+            "Tanggapin mo ba na ang iyong unang love ang magbibigay saysay sa mga susunod na relasyon mo?",
+            "Kung mag-isa, maghihintay ka pa ba kayong magbalikan?",
+            "Kung mag-isa, pipiliin mo bang maghintay kaysa magsimula ng bagong relasyon?",
+            "Hindi ba't magaan sa pakiramdam kung tapat ka sa unang love kahit mag-isa ka?",
+            "Naniniwala ka ba na maghihintay ka ng matagal kaysa maghanap ng bagong love?",
+            "Magiging okay ka ba kung hindi magbabalik ang unang love mo?",
+            "Huwag mong hayaan mawalan ng halaga ang unang love mo sa kabila ng lahat.",
+            "Maghihintay ka ba kahit hindi mo na alam kung magbabalik siya?",
+            "Huwag mong gawing dahilan ang kahirapan para maghanap ng bagong love.",
+            "Hindi ba't magaan sa pakiramdam ang maghintay para sa iyong unang love?",
+            "Kung maghihiwalay kayo, maghihintay ka ba sa kabila ng lahat ng sakit?",
+            "Huwag mong gawing dahilan ang hindi pagkakasunduan upang maghanap ng ibang tao.",
+            "Tanggapin mo ba na ang unang love mo ay magbibigay saysay sa iyong buhay kahit hindi kayo magkabalikan?"
+        ];
+        
+        function App() {
+            const [currentLevel, setCurrentLevel] = useState(1);
+            const [lives, setLives] = useState(3);
+            const [gameOver, setGameOver] = useState(false);
+            const [selectedAnswer, setSelectedAnswer] = useState(null);
+            const [showResult, setShowResult] = useState(false);
+            const [resultMessage, setResultMessage] = useState("");
+            const [imageTransition, setImageTransition] = useState(false);
+            
+            const handleAnswer = (answer) => {
+                if (showResult) return;
+                
+                setSelectedAnswer(answer);
+                setShowResult(true);
+                
+                // Simulate AI voice
+                speakText("You selected: " + answer);
+                
+                // Check if answer is correct (for demonstration, we'll assume all answers are "yes")
+                setTimeout(() => {
+                    if (answer === "Yes") {
+                        setResultMessage("Correct! You gained 1 life.");
+                        setLives(lives + 1);
+                        
+                        // Change image color
+                        setImageTransition(true);
+                        setTimeout(() => setImageTransition(false), 2000);
+                        
+                        // Move to next level after delay
+                        setTimeout(() => {
+                            if (currentLevel < 100) {
+                                setCurrentLevel(currentLevel + 1);
+                                setShowResult(false);
+                                setSelectedAnswer(null);
+                            } else {
+                                alert("Congratulations! You completed all levels!");
+                                resetGame();
+                            }
+                        }, 2000);
+                    } else {
+                        setResultMessage("Wrong answer! You lost 2 lives.");
+                        setLives(lives - 2);
+                        
+                        // Change image color
+                        setImageTransition(true);
+                        setTimeout(() => setImageTransition(false), 2000);
+                        
+                        // Check game over
+                        if (lives <= 2) {
+                            setTimeout(() => {
+                                setGameOver(true);
+                            }, 2000);
+                        } else {
+                            // Continue to next question
+                            setTimeout(() => {
+                                setShowResult(false);
+                                setSelectedAnswer(null);
+                            }, 2000);
+                        }
+                    }
+                }, 1000);
+            };
+            
+            const resetGame = () => {
+                setCurrentLevel(1);
+                setLives(3);
+                setGameOver(false);
+                setShowResult(false);
+                setSelectedAnswer(null);
+            };
+            
+            const speakText = (text) => {
+                if ('speechSynthesis' in window) {
+                    const utterance = new SpeechSynthesisUtterance(text);
+                    utterance.lang = 'tl-PH'; // Tagalog language
+                    speechSynthesis.speak(utterance);
+                }
+            };
+            
+            if (gameOver) {
+                return (
+                    <div className="flex flex-col items-center justify-center min-h-screen bg-gray-900 text-white py-10">
+                        <h1 className="text-4xl font-bold mb-4">Game Over!</h1>
+                        <p className="text-xl mb-6">You ran out of lives.</p>
+                        <button 
+                            onClick={resetGame}
+                            className="bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-6 rounded-full transition duration-300"
+                        >
+                            Try Again
+                        </button>
+                    </div>
+                );
+            }
+            
+            return (
+                <div className="min-h-screen bg-gradient-to-br from-purple-900 via-blue-900 to-indigo-900 text-white p-4">
+                    {/* Header */}
+                    <header className="text-center mb-8 pt-4">
+                        <h1 className="text-3xl font-bold mb-2">First Love Survey Game</h1>
+                        <p className="text-lg opacity-80">Test your loyalty to your first love</p>
+                    </header>
+                    
+                    {/* Game Stats */}
+                    <div className="max-w-4xl mx-auto bg-black bg-opacity-50 rounded-xl p-6 mb-6 shadow-2xl">
+                        <div className="flex justify-between items-center mb-6">
+                            <div className="flex items-center space-x-4">
+                                <span className="text-xl font-semibold">Level: {currentLevel}</span>
+                                <div className="flex items-center">
+                                    <span className="mr-2">Lives:</span>
+                                    {[...Array(3)].map((_, index) => (
+                                        <span key={index} className={`text-2xl ${index < lives ? 'text-red-500' : 'text-gray-600'}`}>
+                                            ❤️
+                                        </span>
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        {/* Question */}
+                        <div className="mb-8">
+                            <h2 className="text-2xl font-medium mb-4">{questions[currentLevel - 1]}</h2>
+                            
+                            {/* Answer Options */}
+                            <div className="grid grid-cols-2 gap-4">
+                                <button 
+                                    onClick={() => handleAnswer("Yes")}
+                                    disabled={showResult}
+                                    className="bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-6 rounded-lg transition duration-300 disabled:opacity-50"
+                                >
+                                    Oo
+                                </button>
+                                <button 
+                                    onClick={() => handleAnswer("No")}
+                                    disabled={showResult}
+                                    className="bg-red-600 hover:bg-red-700 text-white font-bold py-3 px-6 rounded-lg transition duration-300 disabled:opacity-50"
+                                >
+                                    Hindi
+                                </button>
+                            </div>
+                        </div>
+                        
+                        {/* Result Message */}
+                        {showResult && (
+                            <div className="mt-6 p-4 bg-gray-800 rounded-lg">
+                                <p className="text-lg">{resultMessage}</p>
+                            </div>
+                        )}
+                    </div>
+                    
+                    {/* Image Area */}
+                    <div className="max-w-4xl mx-auto mb-8">
+                        <div className={`rounded-xl overflow-hidden border-4 border-white border-opacity-20 ${imageTransition ? 'glow-effect' : ''}`}>
+                            <img 
+                                src="https://picsum.photos/seed/firstlove/800/400.jpg" 
+                                alt="First Love" 
+                                className="w-full h-64 object-cover"
+                            />
+                        </div>
+                    </div>
+                    
+                    {/* Instructions */}
+                    <div className="max-w-4xl mx-auto bg-black bg-opacity-50 rounded-xl p-6 mb-8">
+                        <h3 className="text-xl font-semibold mb-3">How to Play:</h3>
+                        <ul className="list-disc pl-6 space-y-2">
+                            <li>Select your answer to each question about your first love.</li>
+                            <li>Each correct answer gives you 1 extra life.</li>
+                            <li>Each wrong answer costs you 2 lives.</li>
+                            <li>The game ends when you run out of lives.</li>
+                            <li>Try to reach level 100 to complete the survey!</li>
+                        </ul>
+                    </div>
+                </div>
+            );
+        }
+        
+        ReactDOM.render(<App />, document.getElementById('root'));
+    </script>
+</body>
+</html>
